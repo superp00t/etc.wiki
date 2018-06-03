@@ -1,5 +1,10 @@
 EtcNet aims to be a fast, secure and cross-platform transport-layer protocol, ideal for gaming and fast data transfer.
 
+# Table of Contents
+1. [Modes](#modes)
+2. [Abstract goals)(#abstract-goals)
+3. [Phase 1: Handshake)(#phase-1-handshake)
+
 It has two modes: 
 
 1. UDP

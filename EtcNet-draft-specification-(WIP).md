@@ -27,6 +27,9 @@ WebSocket is for clients that value their IP being obfuscated from remote viewpo
  // Sign some data (ed25519)
  SIGN_DATA(uint8 data[...], uint8 private[64]) -> uint8 signature[64]
 
+ // Verify some signature (ed25519)
+ VERIFY_SIG(uint8 data[...], uint8 sig[64], uint8 public[32]) -> bool
+
  // Generate a key agreement keypair (Curve25519)
  GEN_DH_KEYPAIR() -> uint8 public[32], private[32]
 
@@ -74,10 +77,18 @@ If *IN* tries to reused a keypair, *RE* must immediately terminate the connectio
 Let *IN_session_public*, *IN_session_private* = GEN_DH_KEYPAIR()
 ```
 
-To avoid replay attacks, *IN* must make a timestamp and sign it
+To avoid replay attacks, *IN* must make a timestamp and sign it.
 
 ```rust
 Let *IN_time_initialized* = GET_TIME_MS()
+```
+Now, make a signature:
+
+```rust
+Let IN_init_signature = SIGN_DATA(
+    CONCAT(IN_time_initialized,
+     IN_session_public), // data
+     In_sig_private) // key   
 ```
 
 *IN* will construct and transmit the following packet (we will be using EtcSchema pseudocode):
@@ -88,7 +99,7 @@ struct {
  uint  initialized:    IN_time_initialized
  uint8 signkey[32]:    IN_sig_public
  uint8 sessionkey[32]: IN_session_public
- uint8 signature[64]:  In
+ uint8 signature[64]:  In_init_signature
 }
 ```
 
@@ -106,5 +117,39 @@ struct {
  uint8 reason: REJECT_CLOCK
 }
 ```
+And halt.
 
-Secondly, *RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`.
+Secondly, *RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`, and halt.
+
+Thirdly,  *RE* must verify the signature.
+
+If SIG_VERIFY(
+    CONCAT(IN_time_initialized, IN_session_public),
+    IN_sig_public)) == false, then
+
+Then send the rejection REJECT_SIGNING, and halt.
+
+If the signature IS good, *RE* can proceed in largely the same fashion as *IN*:
+
+```rust
+Let RE_sig_public, RE_sig_private = GEN_SIG_KEYPAIR() /** Also can be loaded from a file
+Let RE_session_public, RE_session_private = GEN_DH_KEYPAIR()  **/
+Let RE_time_initialized = GET_TIME_MS()
+Let RE_accept_signature = SIGN_DATA(CONCAT(RE_time_initialized, RE_session_public), IN_sig_private)
+```
+
+*RE* should now send:
+```r
+struct {
+ uint  opcode:                 CONN_ACCEPT
+ uint8 accepted_peer_key[32]:  IN_session_public
+ uint  initialized:            RE_time_initialized
+ uint8 signkey[32]:            RE_sig_public
+ uint8 sessionkey[32]:         RE_session_public
+ uint8 signature[64]:          RE_accept_signature
+}
+```
+
+If this packet is lost, the process will simply be restarted by *IN*.
+
+Regardless, the session state should discarded by *RE* unless it receives the first PING via an encrypted control packet.

@@ -72,14 +72,14 @@ One is an agent that initializes (IN) the connection, and one is the agent that 
 
 These can be reused, and they may be checked for authenticity depending on the application.
 
-Let *IN_sig_public*, *IN_sig_private* = GEN_SIG_KEYPAIR()
+Let IN_sig_public*, IN_sig_private = GEN_SIG_KEYPAIR()
 
 *IN* must generate a Curve25519 keypair also *explicitly* for this session.
 
 If *IN* tries to reused a keypair, *RE* must immediately terminate the connection. (CONN_REJECT)
 
 ```rust
-Let *IN_session_public*, *IN_session_private* = GEN_DH_KEYPAIR()
+Let IN_session_public, IN_session_private = GEN_DH_KEYPAIR()
 ```
 
 To avoid replay attacks, *IN* must make a timestamp and sign it.

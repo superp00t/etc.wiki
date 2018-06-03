@@ -1,0 +1,110 @@
+EtcNet aims to be a fast, secure and cross-platform transport-layer protocol, ideal for gaming and fast data transfer.
+
+It has two modes: 
+
+1. UDP
+2. WebSocket 
+
+UDP is for clients that wish to connect directly and have blazing-fast speeds.
+
+WebSocket is for clients that value their IP being obfuscated from remote viewpoints, at the expense of TCP's limitations.
+
+# Abstract goals
+
+- Simple design, ease of implementation (less is more)
+- Event-based and concurrent programming patterns
+- Authenticity (data can be assured to come from verified participants)
+- Confidentiality (no third parties can see the content of the messages)
+- Utilization of high speed internet (low latency)
+- Utilization of high bandwidth (high throughput)
+- Versatility (being usable in a wide-range of circumstances, from web pages to datacenters)
+
+# Cryptographic primitives
+```rust
+ // Generate a signing keypair (ed25519)
+ GEN_SIG_KEYPAIR() -> uint8 public[32], private[64]
+
+ // Sign some data (ed25519)
+ SIGN_DATA(uint8 data[...], uint8 private[64]) -> uint8 signature[64]
+
+ // Generate a key agreement keypair (Curve25519)
+ GEN_DH_KEYPAIR() -> uint8 public[32], private[32]
+
+ // Calculate key agreement 
+ DH_AGREEMENT(
+   uint8 public1[32],
+   uint8 private2[32]) -> uint8 secret[32]
+
+ GET_TIME_MS() -> uint64
+```
+# Constants
+
+## Opcodes
+
+| Code            | Value | 
+|-----------------|-------|
+| CONN_INIT       | 1     |
+| CONN_ACCEPT     | 2     |
+| CONN_REJECT     | 3     |
+| REJECT_SIGNING  | 0     |
+| REJECT_SESSION  | 1     |
+| REJECT_CLOCK    | 2     |
+
+## Parameters
+| Code                 | Value | Description | 
+|----------------------|-------|-------------|
+| MAX_CLOCK_DIFFERENCE | 5000  | Maximum millisecond difference in remote packet creation time and local clock |
+
+# Phase 1: Handshake
+
+Two roles are needed in the handshake.
+One is an agent that initializes (IN) the connection, and one is the agent that receives it (RE).
+
+*IN* and *RE* must generate respective ed25519 keypairs.
+
+These can be reused, and they may be checked for authenticity depending on the application.
+
+Let *IN_sig_public*, *IN_sig_private* = GEN_SIG_KEYPAIR()
+
+*IN* must generate a Curve25519 keypair also *explicitly* for this session.
+
+If *IN* tries to reused a keypair, *RE* must immediately terminate the connection. (CONN_REJECT)
+
+```rust
+Let *IN_session_public*, *IN_session_private* = GEN_DH_KEYPAIR()
+```
+
+To avoid replay attacks, *IN* must make a timestamp and sign it
+
+```rust
+Let *IN_time_initialized* = GET_TIME_MS()
+```
+
+*IN* will construct and transmit the following packet (we will be using EtcSchema pseudocode):
+```r
+struct {
+ uint  opcode:         CONN_INIT
+ uint8 flags:          0
+ uint  initialized:    IN_time_initialized
+ uint8 signkey[32]:    IN_sig_public
+ uint8 sessionkey[32]: IN_session_public
+ uint8 signature[64]:  In
+}
+```
+
+If *IN* does not get a reply for any reason, *IN* should resend the message. *IN* should give up after a few times and give the user a error message.
+
+*RE*, having successfully received the message, must validate this.
+
+If (GET_TIME_MS() - *IN_time_initialized*) is greater than [MAX_CLOCK_DIFFERENCE](#parameters),
+
+*RE* must send the following rejection:
+
+```r
+struct {
+ uint  opcode: CONN_REJECT
+ uint8 reason: REJECT_CLOCK
+}
+```
+
+Secondly, *RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`.

@@ -72,7 +72,7 @@ One is an agent that initializes (IN) the connection, and one is the agent that 
 
 These can be reused, and they may be checked for authenticity depending on the application.
 
-Let IN_sig_public*, IN_sig_private = GEN_SIG_KEYPAIR()
+Let IN_sig_public, IN_sig_private = GEN_SIG_KEYPAIR()
 
 *IN* must generate a Curve25519 keypair also *explicitly* for this session.
 
@@ -137,8 +137,9 @@ Then send the rejection REJECT_SIGNING, and halt.
 If the signature IS good, *RE* can proceed in largely the same fashion as *IN*:
 
 ```rust
-Let RE_sig_public, RE_sig_private = GEN_SIG_KEYPAIR() /** Also can be loaded from a file
-Let RE_session_public, RE_session_private = GEN_DH_KEYPAIR()  **/
+Let RE_sig_public, RE_sig_private = GEN_SIG_KEYPAIR()         // <- Also can be loaded from a file
+Let RE_session_public, RE_session_private = GEN_DH_KEYPAIR()
+
 Let RE_time_initialized = GET_TIME_MS()
 Let RE_accept_signature = SIGN_DATA(CONCAT(RE_time_initialized, RE_session_public), IN_sig_private)
 ```

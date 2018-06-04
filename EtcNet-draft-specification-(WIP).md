@@ -110,21 +110,8 @@ struct {
 
 If *IN* does not get a reply for any reason, *IN* should resend the message. *IN* should give up after a few times and give the user a error message.
 
-*RE*, having successfully received the message, must validate this.
-
-If (GET_TIME_MS() - *IN_time_initialized*) is greater than [MAX_CLOCK_DIFFERENCE](#parameters),
-
-*RE* must send the following rejection:
-
-```r
-struct {
- uint  opcode: CONN_REJECT
- uint8 reason: REJECT_CLOCK
-}
-```
-And halt.
-
-Secondly, *RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`, and halt.
+Firstly *RE*, having successfully received the message, must validate this.
+*RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`, and halt.
 
 Thirdly,  *RE* must verify the signature.
 
@@ -132,7 +119,22 @@ If SIG_VERIFY(
     CONCAT(IN_time_initialized, IN_session_public),
     IN_sig_public)) == false, then
 
-Then send the rejection REJECT_SIGNING, and halt.
+Then send the following rejection:
+
+```r
+struct {
+ uint  opcode: CONN_REJECT
+ uint8 reason: REJECT_CLOCK
+}
+```
+Secondly,
+
+If (GET_TIME_MS() - *IN_time_initialized*) is greater than [MAX_CLOCK_DIFFERENCE](#parameters),
+
+*RE* must send the following rejection:
+
+```
+And halt.
 
 If the signature IS good, *RE* can proceed in largely the same fashion as *IN*:
 

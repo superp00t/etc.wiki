@@ -124,10 +124,9 @@ struct {
 
 If *IN* does not get a reply for any reason, *IN* should resend the message. *IN* should give up after a few times and give the user a error message.
 
-Firstly *RE*, having successfully received the message, must validate this.
-*RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`, and halt.
+Upon receiving the packet, *RE* must check if this *IN_session_public* has been used before. If so, send a rejection with `REJECT_SESSION`, and halt.
 
-Thirdly,  *RE* must verify the signature.
+Then, *RE* must verify the packet signature.
 
 If SIG_VERIFY(
     CONCAT(IN_time_initialized, IN_session_public),
@@ -141,7 +140,7 @@ struct {
  uint8 reason: REJECT_SIGNING
 }
 ```
-Secondly,
+Then, to check the clock:
 
 If (GET_TIME_MS() - *IN_time_initialized*) is greater than [MAX_CLOCK_DIFFERENCE](#parameters),
 
@@ -177,4 +176,4 @@ struct {
 
 If this packet is lost, the process will simply be restarted by *IN*.
 
-Regardless, the session state should discarded by *RE* unless it receives the first PING via an encrypted control packet.
+Regardless, the session state should discarded by *RE* unless it receives the first CONTROL_PING via an encrypted control packet.

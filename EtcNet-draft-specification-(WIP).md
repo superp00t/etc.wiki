@@ -62,6 +62,16 @@ WebSocket is for clients that value their IP being obfuscated from remote viewpo
 | REJECT_SESSION  | 1     |
 | REJECT_CLOCK    | 2     |
 
+## Control packet bit flags
+| Code            | Value |
+|-----------------|-------|
+|CONTROL_PING              | 1 << 1 |
+|CONTROL_PONG              | 1 << 2 |
+|CONTROL_PAYLOAD           | 1 << 3 |
+|CONTROL_INITIALIZE_STREAM | 1 << 4 |
+|CONTROL_HANGUP_STREAM     | 1 << 5 |
+|CONTROL_ACK               | 1 << 6 |
+
 ## Parameters
 | Code                 | Value | Description | 
 |----------------------|-------|-------------|

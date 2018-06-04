@@ -123,12 +123,12 @@ If SIG_VERIFY(
     CONCAT(IN_time_initialized, IN_session_public),
     IN_sig_public)) == false, then
 
-Then send the following rejection:
+*RE* must send the following rejection:
 
 ```r
 struct {
  uint  opcode: CONN_REJECT
- uint8 reason: REJECT_CLOCK
+ uint8 reason: REJECT_SIGNING
 }
 ```
 Secondly,
@@ -136,9 +136,12 @@ Secondly,
 If (GET_TIME_MS() - *IN_time_initialized*) is greater than [MAX_CLOCK_DIFFERENCE](#parameters),
 
 *RE* must send the following rejection:
-
+```r
+struct {
+ uint  opcode: CONN_REJECT
+ uint8 reason: REJECT_CLOCK
+}
 ```
-And halt.
 
 If the signature IS good, *RE* can proceed in largely the same fashion as *IN*:
 

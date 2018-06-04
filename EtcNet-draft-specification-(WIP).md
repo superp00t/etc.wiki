@@ -43,7 +43,11 @@ WebSocket is for clients that value their IP being obfuscated from remote viewpo
    uint8 public1[32],
    uint8 private2[32]) -> uint8 secret[32]
 
+ // Get time in Unix milliseconds
  GET_TIME_MS() -> uint64
+
+ // Concatenate values into a uint8 array based on their appropriate Etc encoding
+ CONCAT(...) -> uint8 array[...]
 ```
 # Constants
 

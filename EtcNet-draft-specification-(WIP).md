@@ -3,7 +3,9 @@ EtcNet aims to be a fast, secure and cross-platform transport-layer protocol, id
 # Table of Contents
 1. [Modes](#modes)
 2. [Abstract goals](#abstract-goals)
-3. [Phase 1: Handshake](#phase-1-handshake)
+3. [Crypto primitives](#cryptographic-primitives)
+4. [Phase 1: Handshake](#phase-1-handshake)
+5. [Phase 2: Control packets)(#phase-2-control-packets)
 
 It has two modes: 
 
@@ -177,3 +179,5 @@ struct {
 If this packet is lost, the process will simply be restarted by *IN*.
 
 Regardless, the session state should discarded by *RE* unless it receives the first CONTROL_PING via an encrypted control packet.
+
+# Phase 2: Control Packets

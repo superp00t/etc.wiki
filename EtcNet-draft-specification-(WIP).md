@@ -46,10 +46,13 @@ This url means:
    uint8 private2[32]) -> uint8 secret[32]
 
  // Get time in Unix milliseconds
- GET_TIME_MS() -> uint64
+ GET_TIME_MS() -> uint64 time_ms
 
  // Concatenate values into a uint8 array based on their appropriate Etc encoding
  CONCAT(...) -> uint8 array[...]
+
+ // Encrypt a message, return a randomly-generated nonce and encrypted data (poly1305-salsa20)
+ ENCRYPT_AND_AUTH(uint8 key[32], uint8 data[...]) -> uint8 nonce[24], uint8 box[...]
 ```
 # Constants
 

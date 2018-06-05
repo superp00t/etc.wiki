@@ -196,10 +196,10 @@ struct {
   uint8 nonce[24]: (random data)
   uint8 box[...]:  (will take up the remainder of the packet)
 }
-
 ```
-Let message_decrypted, authenticated = DECRYPT_AND_AUTH(nonce, box)
 
+```rust
+Let message_decrypted, authenticated = DECRYPT_AND_AUTH(nonce, box)
 ```
 
 if authenticated, then we have an encrypted control message.

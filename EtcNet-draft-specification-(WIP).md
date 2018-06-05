@@ -8,7 +8,7 @@ It works either by establishing a connection via UDP packets, or by using a WebS
 This url means:
 - `example.com` - the hostname of the EtcNet listener
 - `34152` - the TCP port serving a WebSocket gateway at `/etcnet`, and the UDP port awaiting datagrams.
-- `key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884` - the static ed25519 public key of this service.
+- `key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884` - the static ed25519 public key of this service. (optional)
 
 # Table of Contents
 1. [Abstract goals](#abstract-goals)

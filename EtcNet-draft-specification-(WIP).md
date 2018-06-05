@@ -204,7 +204,30 @@ Let message_decrypted, authenticated = DECRYPT_AND_AUTH(nonce, box)
 
 if authenticated, then we have an encrypted control message.
 
-```
-Let flags = message_decrypted[0]
-```
+The packet will contain conditionally-included content based on what bit flags are present.
 
+Encrypted control message structure:
+```r
+struct {
+  uint8 flags:     Control bit flags
+  uint  timestamp: Time that the packet was created
+  
+  if flags & CONTROL_PAYLOAD {
+    uint  stream_id
+    uint  payload_length
+    uint8 payload[...]
+  }
+
+  if flags & CONTROL_INITIALIZE_STREAM {
+    string stream_key: What the stream handler is called.
+    uint   stream_id:  What the stream will be referred to by EtcNet henceforth
+  }
+
+  if flags & CONTROL_HANGUP_STREAM {
+    uint stream_id: stream to terminate
+  }
+
+  if flags & CONTROL_ACK {
+    uint8 nonce[24]: Serves as message identifier.
+  }
+}

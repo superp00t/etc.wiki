@@ -179,6 +179,27 @@ struct {
 
 If this packet is lost, the process will simply be restarted by *IN*.
 
-Regardless, the session state should discarded by *RE* unless it receives the first CONTROL_PING via an encrypted control packet.
+Regardless, the session state should discarded by *RE* unless it receives the first CONTROL_ACK via an encrypted control packet.
 
 # Phase 2: Control Packets
+
+Each control packet will have this raw message structure:
+
+```r
+struct {
+  uint  opcode:    CONN_DATA
+  uint8 nonce[24]: (random data)
+  uint8 box[...]:  (will take up the remainder of the packet)
+}
+
+```
+Let message_decrypted, authenticated = DECRYPT_AND_AUTH(nonce, box)
+
+```
+
+if authenticated, then we have an encrypted control message.
+
+```
+Let flags = message_decrypted[0]
+```
+

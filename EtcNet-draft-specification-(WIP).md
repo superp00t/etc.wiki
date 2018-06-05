@@ -2,19 +2,22 @@ EtcNet aims to be a fast, secure and cross-platform transport-layer protocol, id
 
 It works either by establishing a connection via UDP packets, or by using a WebSocket layer.
 
-## URLs
+
+
+# Table of Contents
+1  [URLs](#urls)
+2. [Abstract goals](#abstract-goals)
+3. [Crypto primitives](#cryptographic-primitives)
+4. [Phase 1: Handshake](#phase-1-handshake)
+5. [Phase 2: Control packets](#phase-2-control-packets)
+
+# URLs
 `etcnet://example.com:34152/?key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884`
 
 This url means:
 - `example.com` - the hostname of the EtcNet listener
 - `34152` - the TCP port serving a WebSocket gateway at `/etcnet`, and the UDP port awaiting datagrams.
 - `key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884` - the static ed25519 public key of this service. (optional)
-
-# Table of Contents
-1. [Abstract goals](#abstract-goals)
-2. [Crypto primitives](#cryptographic-primitives)
-3. [Phase 1: Handshake](#phase-1-handshake)
-4. [Phase 2: Control packets](#phase-2-control-packets)
 
 # Abstract goals
 

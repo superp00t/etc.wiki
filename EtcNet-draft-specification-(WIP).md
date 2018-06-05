@@ -4,7 +4,7 @@ It works either by establishing a connection via UDP packets, or by using a WebS
 
 # Table of Contents
 
-1  [URLs](#urls)
+1.  [URLs](#urls)
 2. [Abstract goals](#abstract-goals)
 3. [Crypto primitives](#cryptographic-primitives)
 4. [Phase 1: Handshake](#phase-1-handshake)

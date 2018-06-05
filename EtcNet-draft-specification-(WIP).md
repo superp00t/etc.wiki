@@ -60,6 +60,7 @@ This url means:
 | CONN_INIT       | 1     |
 | CONN_ACCEPT     | 2     |
 | CONN_REJECT     | 3     |
+| CONN_DATA       | 4     |
 | REJECT_SIGNING  | 0     |
 | REJECT_SESSION  | 1     |
 | REJECT_CLOCK    | 2     |

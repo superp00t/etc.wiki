@@ -74,6 +74,7 @@ This url means:
 ## Control packet bit flags
 | Code            | Value |
 |-----------------|-------|
+|CONTROL_DONT_ACK          | 1      |
 |CONTROL_PING              | 1 << 1 |
 |CONTROL_PONG              | 1 << 2 |
 |CONTROL_PAYLOAD           | 1 << 3 |
@@ -210,14 +211,9 @@ The packet will contain conditionally-included content based on what bit flags a
 Encrypted control message structure:
 ```r
 struct {
-  uint8 flags:     Control bit flags
-  uint  timestamp: Time that the packet was created
-  
-  if flags & CONTROL_PAYLOAD {
-    uint  stream_id
-    uint  payload_length
-    uint8 payload[...]
-  }
+  uint  message_id: The ID of this encrypted control message.
+  uint8 flags:      Control bit flags
+  uint  timestamp:  Time that the packet was created
 
   if flags & CONTROL_INITIALIZE_STREAM {
     string stream_key: What the stream handler is called.
@@ -228,7 +224,43 @@ struct {
     uint stream_id: stream to terminate
   }
 
+  if flags & CONTROL_PAYLOAD {
+    uint  stream_ref
+    uint8 payload[]
+  }
+
   if flags & CONTROL_ACK {
-    uint8 nonce[24]: Serves as message identifier.
+    uint acknowledging: Reference to peer's message_id
   }
 }
+```
+
+To confirm the existence an encrypted connection, *IN* must transmit the following encrypted control packet.
+```r
+struct {
+  uint  message_id:    0
+  uint8 flags:         CONTROL_ACK
+  uint  timestamp:     GET_TIME_MS()
+
+  uint  acknowledging: 0 // Self-ack
+}
+```
+
+Message IDs are only for a particular agent. Each participant must have their own counters.
+
+Stream IDs must be considered by both participants. Streams are bi-directional, so Stream IDs must be synchronized.
+
+For example, suppose *IN* were to now send the following data.
+```r
+struct {
+  uint  message_id: 1
+  uint8 flags:      CONTROL_INITIALIZE_STREAM | CONTROL_PAYLOAD
+  uint  timestamp:  GET_TIME_MS()
+
+  string stream_key: "he" // It's advised to keep these short, in order to preserve bandwidth.
+  uint stream_id:  0    // This must now be agreed upon by both parties. Any attempts to initialize a new connection with this id must result in a conn rejection.
+
+  uint stream_ref: 0
+  uint8 payload[]:  "hello world"
+}
+```

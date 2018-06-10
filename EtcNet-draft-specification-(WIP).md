@@ -2,6 +2,8 @@ EtcNet aims to be a fast, secure and cross-platform transport-layer protocol, id
 
 It works either by establishing a connection via UDP packets, or by using a WebSocket layer.
 
+Since there are no guarantees that this is actually secure, you are highly encouraged to comment on the design and suggest alternative methods of doing things.
+
 # Table of Contents
 
 1.  [URLs](#urls)

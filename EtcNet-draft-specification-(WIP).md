@@ -7,8 +7,9 @@ It works either by establishing a connection via UDP packets, or by using a WebS
 1.  [URLs](#urls)
 2. [Abstract goals](#abstract-goals)
 3. [Crypto primitives](#cryptographic-primitives)
-4. [Phase 1: Handshake](#phase-1-handshake)
-5. [Phase 2: Control packets](#phase-2-control-packets)
+4. [Constants](#constants)
+5. [Phase 1: Handshake](#phase-1-handshake)
+6. [Phase 2: Control packets](#phase-2-control-packets)
 
 # URLs
 `etcnet://example.com:34152/?key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884`

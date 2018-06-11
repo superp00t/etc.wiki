@@ -226,13 +226,17 @@ struct {
     uint stream_id: stream to terminate
   }
 
-  if flags & CONTROL_PAYLOAD {
-    uint  stream_ref
-    uint8 payload[]
+  if flags & CONTROL_ACK {
+    uint acknowledging: Reference to peer's message_id
   }
 
   if flags & CONTROL_ACK {
     uint acknowledging: Reference to peer's message_id
+  }
+
+  if flags & CONTROL_PAYLOAD {
+    uint  stream_ref
+    uint8 payload[...] // Will take up the rest of the packet's length (no length int)
   }
 }
 ```

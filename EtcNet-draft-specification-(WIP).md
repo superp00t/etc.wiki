@@ -127,12 +127,13 @@ Let IN_init_signature = SIGN_DATA(
 *IN* will construct and transmit the following packet (we will be using EtcSchema pseudocode):
 ```r
 struct {
- uint  opcode:         CONN_INIT
- uint8 flags:          0
- uint  initialized:    IN_time_initialized
- uint8 signkey[32]:    IN_sig_public
- uint8 sessionkey[32]: IN_session_public
- uint8 signature[64]:  In_init_signature
+ uint   opcode:         CONN_INIT
+ uint8  flags:          0
+ uint   initialized:    IN_time_initialized
+ uint8  signkey[32]:    IN_sig_public
+ uint8  sessionkey[32]: IN_session_public
+ uint8  signature[64]:  IN_init_signature
+ string path:           IN_path
 }
 ```
 

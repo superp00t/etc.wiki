@@ -14,12 +14,14 @@ Since there are no guarantees that this is actually secure, you are highly encou
 6. [Phase 2: Control packets](#phase-2-control-packets)
 
 # URLs
-`etcnet://example.com:34152/?key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884`
+`etcnet://example.com:34152/path?t=1&key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884`
 
 This url means:
 - `example.com` - the hostname of the EtcNet listener
 - `34152` - the TCP port serving a WebSocket gateway at `/etcnet`, and the UDP port awaiting datagrams.
 - `key=d4ef938d27a51d0508ef7d3d36d64b084b541def98273f8a4fd38df991114884` - the static ed25519 public key of this service. (optional)
+- `t=1` use TLS if on WebSocket
+- `path` WebSocket path
 
 # Abstract goals
 
@@ -257,7 +259,7 @@ Message IDs are only for a particular agent. Each participant must have their ow
 Stream IDs must be considered by both participants. Streams are bi-directional, so Stream IDs must be synchronized.
 
 For example, suppose *IN* were to now send the following data.
-```r
+```rust
 struct {
   uint  message_id: 1
   uint8 flags:      CONTROL_INITIALIZE_STREAM | CONTROL_PAYLOAD
